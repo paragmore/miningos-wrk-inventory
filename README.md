@@ -128,6 +128,44 @@ Examples:
 - `HB-AM-S19XP-03` (Hashboard for Antminer S19 XP)
 - `CTRL-AV-A1246-02` (Controller for Avalon A1246)
 
+### HBM (ACME Container) Contract
+
+Parts installed in the ACME container are tracked per tank seat. The names below are shared with `miningos-app-node` and must not drift.
+
+| Field | Where | Meaning |
+|-------|-------|---------|
+| `info.pos` | part | Seat as `<tank>_<position>`, e.g. `1_75`. Only set while `info.location` is `acme.container` |
+| `info.devicePos` | work order | Seat of the part when the work order was opened |
+| `info.confirmedIssues` | work order | Confirmed issue keys, e.g. `hb_repair.i2c_bus` |
+| `info.locked`, `info.lockedBy`, `info.lockedAt` | work order | Lock state |
+| `partsMoves[].fromPos`, `partsMoves[].toPos` | work order | Seat trail of a move or replacement |
+
+Work order type `5` (`HBM`) is a repair work order for a PSU, hashboard or controller. Types `3`, `4` and `5` are the repair types (`WORK_ORDER_REPAIR_TYPES`).
+
+Tanks are described by the `hbm` block of `config/global.config.json`, read by the PSU, hashboard and controller workers:
+
+```json
+{
+  "hbm": {
+    "location": "acme.container",
+    "tanks": [
+      { "number": 1, "type": "canaan", "positions": 150 },
+      { "number": 2, "type": "whatsminer", "positions": 150 }
+    ],
+    "brands": { "av": "canaan", "wm": "whatsminer" },
+    "models": {
+      "hashboard": ["A3197", "M66S"],
+      "controller": ["CB-AVA", "CB6V2"],
+      "psu": ["PS273A"]
+    }
+  }
+}
+```
+
+`brands` maps a part's brand code (`info.parentDeviceModel`) to a tank type. `models` lists the part models that belong to the container.
+
+Error codes added for this contract live in `ERRORS` in `workers/lib/constants.js`.
+
 ### Validation Rules
 
 The worker enforces strict validation:

@@ -1,10 +1,30 @@
 'use strict'
 
+const fs = require('fs')
+const path = require('path')
+
 const { INVENTORY_TYPES, MINER_PART_TYPES } = require('./constants')
 const { formatAndCapitalize } = require('./utils')
 const WrkInventoryRack = require('./worker-base')
+const { loadHbmConfig } = require('./hbm')
+
+const GLOBAL_CONFIG_NAME = 'global.config'
 
 class WrkMinerPartRack extends WrkInventoryRack {
+  init () {
+    super.init()
+    this._assertGlobalConfigLoaded()
+    this.hbm = loadHbmConfig(this.conf?.globalConfig?.hbm)
+  }
+
+  _assertGlobalConfigLoaded () {
+    if (this.conf?.globalConfig !== undefined || !this.ctx?.root) return
+    const dir = path.join(this.ctx.root, 'config')
+    const file = [`${this.ctx.env}.${GLOBAL_CONFIG_NAME}.json`, `${GLOBAL_CONFIG_NAME}.json`]
+      .find(name => fs.existsSync(path.join(dir, name)))
+    if (file) throw new Error(`ERR_HBM_CONFIG_INVALID: config/${file} could not be read`)
+  }
+
   getThingType () {
     return super.getThingType() + `-${INVENTORY_TYPES.MINER_PART}`
   }

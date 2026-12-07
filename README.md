@@ -63,6 +63,17 @@ Configure worker logging and debug settings:
 }
 ```
 
+### HBM Tanks (config/global.config.json)
+
+Optional. The `hbm` block describes the ACME container tanks and is read by the PSU, hashboard and controller workers at start. See [HBM (ACME Container) Contract](#hbm-acme-container-contract) for the shape; `config/global.config.json.example` carries a complete block.
+
+- `location` must be a known inventory location.
+- `tanks` needs at least one entry; each `number` is a unique positive integer, `type` is `canaan` or `whatsminer`, `positions` is a positive integer.
+- `brands` maps each brand code to `canaan` or `whatsminer`; every tank type needs at least one brand.
+- `models` is keyed by `psu`, `hashboard` or `controller`.
+
+A worker with a malformed block, or a `global.config.json` it cannot parse, stops at start with `ERR_HBM_CONFIG_INVALID` and the reason. A worker without the block runs with the tank rules off. Deploy the same block to all three part workers; `getWrkConf` returns it to callers.
+
 ## Starting the Worker
 
 The inventory worker supports multiple specialized types for different part categories.

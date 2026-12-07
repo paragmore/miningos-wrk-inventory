@@ -190,6 +190,21 @@ The worker enforces strict validation:
    - Hashboards: `serialNum` recommended
    - Controllers: `serialNum` recommended
 
+### Tank Seat Rules
+
+Active on the PSU, hashboard and controller workers when the `hbm` block is configured. Checked on `registerThing` and `updateThing` whenever a part's location or seat changes, and when the brand code of a seated hashboard or controller changes; any other update is not checked.
+
+| Rule | Error |
+|------|-------|
+| A part in the container location needs `info.pos` | `ERR_PART_POS_REQUIRED` |
+| `info.pos` is `<tank>_<position>` without leading zeros, the tank exists and the position is within it | `ERR_PART_POS_INVALID` |
+| `info.pos` is not accepted outside the container location | `ERR_PART_POS_NOT_ALLOWED` |
+| A hashboard or controller's brand code (`info.parentDeviceModel`) must map to the tank's type. PSUs fit any tank | `ERR_PART_TANK_VENDOR_MISMATCH` |
+| No other part of the same type holds the seat | `ERR_PART_POS_OCCUPIED` |
+| Changing the seat of a registered part needs `info.workOrderId` | `ERR_PART_MOVE_REQUIRES_WO` |
+
+A part entering the container becomes `in_operation` and a part leaving it becomes `faulty`, unless the request carries a status. The seat is cleared when a part leaves. A seat is held from the check until the write finishes, so two requests for one seat cannot both succeed. Writes to the same part run one after another.
+
 ## RPC Methods
 
 All RPC methods are exposed via Hyperswarm. Use `hp-rpc-cli` for testing.

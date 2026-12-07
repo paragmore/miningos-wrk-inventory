@@ -71,6 +71,13 @@ const MINER_LOCATIONS = ['workshop.warehouse', 'workshop.lab', 'site.warehouse',
 
 const HBM_TANK_TYPES = ['canaan', 'whatsminer']
 
+const HBM_VENDOR_EXEMPT_PART_TYPES = [MINER_PART_TYPES.PSU.name]
+
+const PART_STATUSES = {
+  IN_OPERATION: 'in_operation',
+  FAULTY: 'faulty'
+}
+
 const ERRORS = {
   PART_POS_REQUIRED: 'ERR_PART_POS_REQUIRED',
   PART_POS_INVALID: 'ERR_PART_POS_INVALID',
@@ -129,6 +136,8 @@ module.exports = {
   SPARE_PART_INITIAL_LOCATION,
   MINER_LOCATIONS,
   HBM_TANK_TYPES,
+  HBM_VENDOR_EXEMPT_PART_TYPES,
+  PART_STATUSES,
   ERRORS,
   MAC_ADDRESS_RX,
   MAC_MULTICAST_BIT

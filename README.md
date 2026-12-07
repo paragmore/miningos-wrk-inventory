@@ -205,6 +205,16 @@ Active on the PSU, hashboard and controller workers when the `hbm` block is conf
 
 A part entering the container becomes `in_operation` and a part leaving it becomes `faulty`, unless the request carries a status. The seat is cleared when a part leaves. A seat is held from the check until the write finishes, so two requests for one seat cannot both succeed. Writes to the same part run one after another.
 
+### Tank Stats
+
+With the `hbm` block configured, a part in the container location is no longer a spare: it is left out of `spare_parts_cnt`, `spare_parts_type_group_cnt`, `spare_part_inventory_status_group_cnt` and `spare_part_inventory_location_group_cnt`. Each part worker also writes `seated_parts_tank_group_cnt`, the number of its parts seated per tank, keyed by tank number:
+
+```json
+{ "spare_parts_cnt": 12, "seated_parts_tank_group_cnt": { "1": 148, "2": 150 } }
+```
+
+A part in the container whose `info.pos` does not name a seat of a configured tank is counted in neither. Without the `hbm` block the stats are unchanged and `seated_parts_tank_group_cnt` is not written. The ork needs a `seated_parts_tank_group_cnt_aggr` entry in its `aggr.stats.json` to serve the count.
+
 ## RPC Methods
 
 All RPC methods are exposed via Hyperswarm. Use `hp-rpc-cli` for testing.

@@ -13,6 +13,7 @@ const {
 const { formatAndCapitalize } = require('./utils')
 const WrkInventoryRack = require('./worker-base')
 const { loadHbmConfig, getTank, getTankTypeForBrand, parseSeat } = require('./hbm')
+const libStats = require('./stats')
 
 const seatOf = (info) => {
   const pos = info?.pos
@@ -39,6 +40,12 @@ class WrkMinerPartRack extends WrkInventoryRack {
     const file = [`${this.ctx.env}.${GLOBAL_CONFIG_NAME}.json`, `${GLOBAL_CONFIG_NAME}.json`]
       .find(name => fs.existsSync(path.join(dir, name)))
     if (file) throw new Error(`ERR_HBM_CONFIG_INVALID: config/${file} could not be read`)
+  }
+
+  loadLib (type) {
+    if (type !== 'stats' || !this.hbm) return super.loadLib(type)
+    if (!this._hbmStats) this._hbmStats = libStats.withHbm(this.hbm)
+    return this._hbmStats
   }
 
   getThingType () {
